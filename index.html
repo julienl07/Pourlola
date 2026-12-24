@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le parcours secret</title>
+<style>
+:root{--bg:#f6e9ee;--card:#fffafc;--ink:#3b1028;--accent:#a3195b;--on:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#24091a;--card:#35112a;--ink:#fbe8f1;--accent:#ff8fc0;--on:#2a0a1b;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif;display:grid;place-items:center;padding:1.25rem;text-align:center}
+main{width:100%;max-width:24rem;background:var(--card);border-radius:8rem 8rem 1rem 1rem;padding:4rem 1.5rem 2rem;border:2px solid var(--accent)}
+h1{font:600 1.7rem/1.25 Georgia,serif;margin:0 0 1.5rem}
+textarea,button{width:100%;font:inherit;font-size:1.1rem;padding:.85rem;border-radius:.6rem;border:2px solid var(--accent);margin-top:.6rem}
+textarea{background:transparent;color:var(--ink);text-align:center}
+button{background:var(--accent);color:var(--on);font-weight:600}
+button.c{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4}
+p{min-height:1.5em;color:var(--accent)}
+.f{display:inline-block;vertical-align:middle}.f span{display:block}.f span+span{border-top:2px solid}
+</style>
+</head>
+<body>
+<main></main>
+<script>
+const Q=[["Ma couleur préférée ?","Le bleu","Le bleu marine","Le noir","Le vert"],["Mon plat préféré ?","Les fajitas","Le chili con carne","La crêpe salée","Les tacos"],["Mon dessert préféré ?","Le tiramisu","La crêpe","La glace","Le fondant au chocolat"],["Ma boisson préférée ?","Le Coca","Le Coca Zéro","L’Ice Tea","L’Oasis"],["Mon animal préféré ?","Le guépard","Le loup","Le lion","La panthère"],["Ma saison préférée ?","L’été","Le printemps","L’automne","L’hiver"],["Mon film préféré ?","Top Gun","Interstellar","Fast and Furious","Inception"],["Ma série préférée ?","La Cage","Outer Banks","Héros Fragile","Flash"],["Ma chanson préférée ?","Love You","Pineapple","Mélodrama","Die With a Smile"],["Mon artiste préféré ?","Leto","Nono La Grinta","Ninho","Tiakola"],["Mon sport préféré ?","La boxe","La natation","La course à pied","Le MMA"],["Mon jeu préféré ?","GTA","Red Dead Redemption","FIFA","Call of Duty"],["Ma matière préférée ?","Le sport","La physique","L’histoire","La techno"],["La matière que je déteste ?","Les maths","La physique","Le français","L’espagnol"],["Mon chiffre porte-bonheur ?","7","3","9","10"],["Le pays que je rêve de visiter ?","Les États-Unis","Le Japon","Le Canada","Les Émirats arabes unis"],["Plutôt mer ou montagne ?","Mer","Montagne"],["Plutôt sucré ou salé ?","Salé","Sucré"],["Plutôt matin ou soir ?","Soir","Matin"],["Ma plus grande peur ?","Ne pas réussir","Les serpents","Perdre mes proches","Le vide"],["Mon plus gros défaut ?","Je suis trop beau","Je suis trop têtu","Je suis trop jaloux","Je suis trop gentil"],["Ma plus grande qualité ?","Je suis trop beau","Je suis trop drôle","Je suis trop fort","Je suis trop gentil"],["Ce qui m’énerve le plus ?","Lola","Les retards","Le mensonge","Quand je perds à GTA"],["Le métier de mes rêves ?","Pilote d’avion","Pilote de Formule 1","Boxeur professionnel","Pompier"],["Mon emoji préféré ?","👀","😂","😏","🔥"],["Le surnom que je donne à ma moitié ?","Papillonne","Gênante","Chipie","Princesse"],["Ce que je préfère chez elle ?","Son cavu","Son sourire","Ses yeux","Son rire"],["Le lieu de notre premier rendez-vous ?","À la gare","Au cinéma","Au parc","Au McDo"],["Mon mois de naissance ?","Mai","Mars","Juin","Septembre"],["L’aliment que je déteste ?","Les brocolis","Les épinards","Les choux de Bruxelles","Les courgettes"]];
+const clean=v=>v.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'');
+const tight=v=>v.toLowerCase().replace(/\s/g,'');
+const love=clean('JE T AIME LOLA MEME SI JE LE DIS RAREMENT TU COMPTES ENORMEMENT POUR MOI JE SUIS HEUREUX DE T AVOIR RENCONTREE TU M AS FAIT GRANDIR ET RIRE JE VEUX AVANCER AVEC TOI POUR LA VIE');
+function near(text){
+  const a=clean(text),b=love;
+  if(a.length>400)return false;
+  let row=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){
+    const n=[i];
+    for(let j=1;j<=b.length;j++)n[j]=Math.min(row[j]+1,n[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));
+    row=n;
+  }
+  return row[b.length]<=b.length*.15;
+}
+const maths=v=>tight(v).replace(/∪/g,'u').replace(/[–—−]/g,'-').replace(/l['’]?infini|infini|inf/g,'∞').replace(/^s=/,'')===']-∞;-3]u[3;4[';
+const S=[
+  {t:'Entre le code',ok:near,rows:7},
+  {code:'chien'},
+  {t:'Entre le code',ok:v=>tight(v)==='chien'},
+  {quiz:true},
+  {code:'eye!'},
+  {t:'Entre le mot secret',ok:v=>tight(v)==='eye!'},
+  {t:'Énigme difficile',h:'Plus on m’enlève, plus je deviens grand. Qui suis-je ?',ok:v=>/^(un)?trou\.?$/.test(tight(v))},
+  {t:'Question unique',h:'f(x) = <span class="f"><span>(2x − 6)(x + 3)</span><span>x − 4</span></span><br><br>Dresse le tableau de signes de f(x) sur ℝ, puis résous f(x) ≤ 0.',ok:maths},
+  {t:'Quelle est la date où on s’est mis en couple ?',h:'Réponds sous la forme ../..',ok:v=>tight(v)==='24/01'},
+  {end:true}
+];
+let s=0,i=0,until=0,timer;
+try{s=+localStorage.lolaS||0;i=+localStorage.lolaI||0;until=+localStorage.lolaU||0}catch(e){}
+const save=()=>{try{localStorage.lolaS=s;localStorage.lolaI=i;localStorage.lolaU=until}catch(e){}};
+const main=document.querySelector('main');
+const add=(tag,html)=>{const e=document.createElement(tag);e.innerHTML=html;main.append(e);return e};
+const next=()=>{s++;save();show()};
+function show(){
+  clearTimeout(timer);
+  main.innerHTML='';
+  const x=S[s];
+  if(x.code){
+    add('h1','Voici ton code');add('h1',x.code);
+    add('button','Continuer').onclick=next;
+  }else if(x.quiz){
+    if(i>=Q.length)return next();
+    const [t,good,...bad]=Q[i];
+    add('div','Question '+(i+1)+' sur '+Q.length);add('h1',t);
+    const b=[good,...bad].sort(()=>Math.random()-.5).map(a=>{
+      const e=add('button',a);e.className='c';
+      e.onclick=()=>{
+        if(Date.now()<until)return;
+        if(a===good)i++;else until=Date.now()+60000;
+        save();show();
+      };
+      return e;
+    });
+    const m=add('p','');
+    (function wait(){
+      const r=Math.ceil((until-Date.now())/1000);
+      b.forEach(e=>e.disabled=r>0);
+      m.textContent=r>0?'Faux ! Attends '+r+' s.':'';
+      if(r>0)timer=setTimeout(wait,500);
+    })();
+  }else if(x.end){
+    add('h1','Bravo ! Voici ton code');add('h1','$•umi$e');
+    add('p','<a href="https://julienl07.github.io/pour-lola/" style="color:inherit">Ouvrir la suite</a>');
+    add('button','Recommencer').onclick=()=>{s=i=until=0;save();show()};
+  }else{
+    add('h1',x.t);
+    if(x.h)add('div',x.h);
+    const f=add('textarea','');f.rows=x.rows||1;f.autocapitalize='off';f.setAttribute('aria-label',x.t);
+    const b=add('button','Valider'),m=add('p','');
+    b.onclick=()=>x.ok(f.value)?next():m.textContent='Ce n’est pas ça, essaie encore.';
+  }
+}
+if(!S[s])s=0;
+show();
+</script>
+</body>
+</html>
